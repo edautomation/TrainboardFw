@@ -17,6 +17,7 @@
 #ifndef WIFI_PROVISIONING_H_
 #define WIFI_PROVISIONING_H_
 
+#include <cstdint>
 #include <optional>
 
 /// @brief Connect to saved networks, start config portal if no network is saved

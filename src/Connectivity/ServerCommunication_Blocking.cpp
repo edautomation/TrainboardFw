@@ -28,6 +28,7 @@
 #include <HTTPUpdate.h>
 #include "HTTPClient.h"
 #include "WiFi.h"
+#include "WiFiClientSecure.h"
 #include "etl/algorithm.h"
 #include "etl/to_string.h"
 

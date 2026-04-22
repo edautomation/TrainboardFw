@@ -114,7 +114,7 @@ class TrainboardLedManager : public LedManager
             else
             {
                 const auto scaling_in_u32 = (static_cast<uint32_t>(UINT8_MAX) * (transition_cnt_ - half_transition_duration_)) / half_transition_duration_;
-                const auto scaling_in = static_cast<uint8_t>(etl::clamp(scaling_in_u32, 0U, static_cast<uint32_t>(UINT8_MAX)));
+                const auto scaling_in = static_cast<uint8_t>(etl::clamp<uint32_t>(scaling_in_u32, 0U, static_cast<uint32_t>(UINT8_MAX)));
                 FadeLedsInOut(scaling_in);
             }
         }
@@ -243,7 +243,7 @@ class TrainboardLedManager : public LedManager
     void FadeOutLedsToSwap()
     {
         const auto scaling_u32 = 2 * transition_cnt_ * static_cast<uint32_t>(UINT8_MAX) / transition_duration_;
-        const auto scaling = static_cast<uint8_t>(etl::clamp(scaling_u32, 0U, static_cast<uint32_t>(UINT8_MAX)));
+        const auto scaling = static_cast<uint8_t>(etl::clamp<uint32_t>(scaling_u32, 0U, static_cast<uint32_t>(UINT8_MAX)));
         const uint8_t scaling_out = UINT8_MAX - scaling;
         for (const auto& led : leds_swap_)
         {
