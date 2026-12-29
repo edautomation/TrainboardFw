@@ -39,7 +39,7 @@ jobs:
 
     steps:
     - name: Checkout with submodules
-      uses: actions/checkout@v3
+      uses: actions/checkout@v5
       with:
         submodules: true
 
@@ -51,7 +51,7 @@ jobs:
       run: nuget restore ${{env.SOLUTION_FILE_PATH}}
 
     - name: Setup Python 3
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v6
       with:
         python-version: '3.12'
 
