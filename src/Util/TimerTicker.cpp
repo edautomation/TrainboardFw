@@ -44,6 +44,7 @@ bool TimerTicker_Start(uint32_t tick_period_ms)
             _tick_period_ms = tick_period_ms;
         }
         OswTaskCreate(TimerTickerThread, "Timer Ticker Thread", nullptr, 1024);
+        _is_started = true;
     }
     else
     {
