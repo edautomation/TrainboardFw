@@ -22,6 +22,7 @@
 #include "Certificates.h"
 #include "FwConfig.h"
 #include "Logging.h"
+#include "OsWrapper.h"
 
 // Libraries
 #include <Arduino.h>
@@ -118,7 +119,12 @@ bool ServerCom_UpdateOta()
 
     WiFiClientSecure client;
     client.setCACert(kServerRootCACertificate);
-    auto ret = httpUpdate.update(client, "https://api.trainboard.ch/ota", FW_VERSION);
+    HTTPUpdateResult ret;
+    {
+        // An OTA download can take minutes, do not let the watchdog fire meanwhile
+        OswWatchdogSuspend watchdog_guard;
+        ret = httpUpdate.update(client, "https://api.trainboard.ch/ota", FW_VERSION);
+    }
 
     switch (ret)
     {

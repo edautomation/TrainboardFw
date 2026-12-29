@@ -4,6 +4,11 @@ void OswTaskCreate(TaskFunc, const char* const, void*, uint32_t, uint32_t) {}
 void OswTaskDelay(uint32_t) {}
 uint32_t OswTaskGetHighWaterMark() { return 0; }
 
+void OswWatchdogInit(uint32_t) {}
+void OswWatchdogSubscribe() {}
+void OswWatchdogFeed() {}
+void OswWatchdogUnsubscribe() {}
+
 struct MockMutex
 {
     uint32_t dummy;

@@ -83,10 +83,12 @@ void TimerTicker_Tick()
 
 static void TimerTickerThread(void*)
 {
+    OswWatchdogSubscribe();
     while (true)
     {
         OswTaskDelay(_tick_period_ms);
         Tick();
+        OswWatchdogFeed();
     }
 }
 

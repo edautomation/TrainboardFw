@@ -17,6 +17,7 @@
 #include "OsWrapper.h"
 
 #include "Logging.h"
+#include "esp_task_wdt.h"
 #include "semphr.h"
 
 // OS wrapper port for ESP32 based on RTOS
@@ -47,6 +48,46 @@ void OswTaskDelay(uint32_t delay_ms)
 }
 
 uint32_t OswTaskGetHighWaterMark() { return uxTaskGetStackHighWaterMark(NULL); }
+
+void OswWatchdogInit(uint32_t timeout_s)
+{
+    // The Arduino core has already initialised the task watchdog, so only reconfigure it.
+    const esp_task_wdt_config_t config = {
+        .timeout_ms = timeout_s * 1000U,
+        .idle_core_mask = (1U << 0),  // Keep watching the idle task of core 0
+        .trigger_panic = true,        // Reset the board if a task starves
+    };
+    const auto result = esp_task_wdt_reconfigure(&config);
+    if (result != ESP_OK)
+    {
+        LOG_ERROR("Could not configure task watchdog");
+    }
+}
+
+void OswWatchdogSubscribe()
+{
+    // Subscribing a task twice returns ESP_ERR_INVALID_ARG, which is harmless
+    const auto result = esp_task_wdt_add(NULL);
+    if (result != ESP_OK && result != ESP_ERR_INVALID_ARG)
+    {
+        LOG_ERROR("Could not subscribe task to watchdog");
+    }
+}
+
+void OswWatchdogFeed()
+{
+    // Result ignored on purpose: an unsubscribed task must not flood the console
+    (void)esp_task_wdt_reset();
+}
+
+void OswWatchdogUnsubscribe()
+{
+    const auto result = esp_task_wdt_delete(NULL);
+    if (result != ESP_OK && result != ESP_ERR_NOT_FOUND)
+    {
+        LOG_ERROR("Could not unsubscribe task from watchdog");
+    }
+}
 
 void* OswMutexCreate()
 {

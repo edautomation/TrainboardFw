@@ -19,6 +19,7 @@
 // Project
 #include "FwConfig.h"
 #include "Logging.h"
+#include "OsWrapper.h"
 
 // Libraries
 #include "WiFiManager.h"
@@ -49,7 +50,11 @@ std::optional<bool> WifiProv_Connect(uint32_t timeout_s)
         LOG_DEBUG("Error creating AP name");
     }
 
-    was_connected = _wifi_manager.autoConnect(combined_ap_name);
+    {
+        // The config portal can stay open for minutes, do not let the watchdog fire meanwhile
+        OswWatchdogSuspend watchdog_guard;
+        was_connected = _wifi_manager.autoConnect(combined_ap_name);
+    }
     return was_connected;
 }
 bool WifiProv_IsConnectedToWifi()

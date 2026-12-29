@@ -15,14 +15,19 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <Arduino.h>
-#include "esp_task_wdt.h"
 
 #include "Application.h"
+#include "FwConfig.h"
 #include "Logging.h"
+#include "OsWrapper.h"
 
 void setup()
 {
     static uint32_t restart_cnt = 0;
+
+    // setup() runs in the Arduino loop task, so this puts the loop task under watchdog supervision
+    OswWatchdogInit(kWatchdogTimeoutS);
+    OswWatchdogSubscribe();
 
     Serial.begin(115200);
     delay(500);
@@ -44,7 +49,7 @@ void setup()
             {
                 delay(500);
                 LOG_INFO("Could not be initialized, restarted 3 times. Now just waiting for power cycle...");
-                esp_task_wdt_reset();
+                OswWatchdogFeed();
             }
         }
     }
@@ -76,5 +81,5 @@ void loop()
         event_queue->pop();
     }
 
-    esp_task_wdt_reset();
+    OswWatchdogFeed();
 }

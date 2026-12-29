@@ -27,6 +27,9 @@ constexpr uint32_t kHwVersionPin = 8;
 constexpr uint32_t kEventQueueSize = 16U;
 constexpr uint32_t kTickPeriodMilliSeconds = 20;
 
+// Watchdog: must exceed the longest non-suspended blocking call (server HTTP requests)
+constexpr uint32_t kWatchdogTimeoutS = 30;
+
 // Data
 constexpr uint32_t kMaxLedsOn = 312U;
 constexpr uint32_t kBytesPerLed = 5U;

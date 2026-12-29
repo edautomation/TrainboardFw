@@ -37,4 +37,26 @@ void* OswQueueCreate(uint32_t length, uint32_t item_size);
 void OswQueuePut(void* handle, const void* item, uint32_t timeout = kOsMaxDelayQueuePut);
 bool OswQueueGet(void* handle, void* item, uint32_t timeout = kOsMaxDelayQueueGet);
 
+// Task watchdog. Every task we create must subscribe itself and feed the watchdog regularly.
+// All of these (except Init) act on the calling task.
+void OswWatchdogInit(uint32_t timeout_s);
+void OswWatchdogSubscribe();
+void OswWatchdogFeed();
+void OswWatchdogUnsubscribe();
+
+/// @brief RAII guard that takes the calling task off the watchdog while it does a long blocking call
+/// (e.g. WiFi provisioning portal, OTA download). The task is subscribed again when leaving the scope.
+class OswWatchdogSuspend
+{
+public:
+    OswWatchdogSuspend() { OswWatchdogUnsubscribe(); }
+    ~OswWatchdogSuspend()
+    {
+        OswWatchdogSubscribe();
+        OswWatchdogFeed();
+    }
+    OswWatchdogSuspend(const OswWatchdogSuspend&) = delete;
+    OswWatchdogSuspend& operator=(const OswWatchdogSuspend&) = delete;
+};
+
 #endif
